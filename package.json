@@ -72,7 +72,7 @@
     "lint-staged": "^17.6.0",
     "markdownlint-cli2": "^0.24.2",
     "oxfmt": "^0.80.0",
-    "oxlint": "^1.94.0",
+    "oxlint": "^1.99.0",
     "plop": "^4.0.5",
     "postcss": "^8.5.34",
     "postcss-preset-env": "^11.6.3",
