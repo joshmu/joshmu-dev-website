@@ -1,0 +1,47 @@
+[
+  {
+    "id": "biome",
+    "file": "1-biome.html",
+    "name": "Biome",
+    "diff": "Your contribution year is the land: 53 weeks deep, 7 days wide, and busier days grow higher and thicker. The big MU is a landmark, the ring is the sun, and \"development...\" is a flock. Scroll to follow the trail, or press Explore and walk. The calendar is the map: click a day to go there.",
+    "gain": "The land regrows every day you commit. Visitors can wander and find projects as places. Each theme changes the weather.",
+    "fail": "Draws the most geometry of the five. Free walking needs care on small screens, and most visitors will only ever scroll.",
+    "keep": "The calendar as terrain and as the map."
+  },
+  {
+    "id": "inside",
+    "file": "2-inside.html",
+    "name": "Inside the ring",
+    "diff": "Today the ring floats behind the page. Here you fly through its wall and scroll one lap round the inside. Projects are curved onto the wall, the year is ribs of light, and you come out to see the whole ring round your email. Drag to spin.",
+    "gain": "The closest to what you have: same ring, same scroll camera, but now it is where everything happens.",
+    "fail": "The videos are bent by the wall, so small interface text in them is hard to read. Strong forward motion.",
+    "keep": "Starting outside the ring and ending with it around your email."
+  },
+  {
+    "id": "scatter",
+    "file": "3-scatter.html",
+    "name": "Scatter",
+    "diff": "The falling letters of \"development...\" become the rule for the whole site. One pool of solid letters builds every title, so the J in JOSH MU is the J in JOSHMU.COM. Grab and throw anything, badges and screens included. Click the name to blow it apart and change theme.",
+    "gain": "The most fun to touch, and people will show it to someone else. Your 370 days are the dust, then the calendar.",
+    "fail": "Loose letters can drift over the text. Physics runs on the main thread, so older phones need testing.",
+    "keep": "Click the name: blast plus theme change."
+  },
+  {
+    "id": "phrase",
+    "file": "4-phrase.html",
+    "name": "Phrase",
+    "diff": "A dancer drawn in the ring's wireframe performs one phrase across your year. Scrolling is time, so scroll back and he dances backwards. Every pose leaves an echo, and hands and feet draw lines. He is in a headstand when joshmu.com arrives. Drag to walk round him.",
+    "gain": "Nobody else could have this site. It joins the dancer and the developer without a word of explanation.",
+    "fail": "The poses are my sketch, and you will see what is wrong with them faster than anyone. It wants your real movement, for example captured from video.",
+    "keep": "Scroll as time, with the echoes."
+  },
+  {
+    "id": "passage",
+    "file": "5-passage.html",
+    "name": "Passage",
+    "diff": "The ring is a doorway you can see through. Behind it is VideoNote's world, and through that one's ring, the next. Each project's screen swings open like a door. You tip upside down on the way in to joshmu.com, and AID Online delivers its own description line by line.",
+    "gain": "Each project gets a whole place with its own colours, and you always glimpse what is next.",
+    "fail": "Draws up to three worlds at once. Every new project needs its own world built.",
+    "keep": "Seeing the next world through the ring."
+  }
+]

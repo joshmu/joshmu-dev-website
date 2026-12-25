@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head>{{head}}<title>Inside the ring</title></head><body>
+<script>{
+// Your torus, same proportions (10:3), big enough to fly into. Scrolling takes one lap round the inside.
+const R=60,T=18,N=GRADES.length,A=[-.55,.5,1.45,2.45,3.45,4.35,5.5];let ring,skin,letters=[],bars,patches=[],stars,mu,roll=0,spin=0,fovk=0;
+const at=(a,r=0,b=0)=>{const q=R+r*Math.cos(b);return V(q*Math.cos(a),r*Math.sin(b),q*Math.sin(a))};
+// a piece of the tube wall carrying a video, curved exactly like the ring
+const patch=(i,a0)=>{const da=.62,db=1.75,g=new THREE.PlaneGeometry(1,1,40,24),p=g.attributes.position;for(let k=0;k<p.count;k++){const u=p.getX(k),v=p.getY(k),q=at(a0+u*da,T-.8,v*db);p.setXYZ(k,q.x,q.y,q.z)}g.computeVertexNormals();const m=new THREE.Mesh(g,K.screenMat(i,{fog:false,transparent:true}));
+  const e=[];for(const[u0,v0,u1,v1]of[[-.5,-.5,.5,-.5],[.5,-.5,.5,.5],[.5,.5,-.5,.5],[-.5,.5,-.5,-.5]])for(let k=0;k<=20;k++){const t=k/20;e.push(at(a0+lerp(u0,u1,t)*da*1.04,T-.9,lerp(v0,v1,t)*db*1.05))}m.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(e),K.paint(new THREE.LineBasicMaterial({fog:false}),'text')));return m};
+K.start({letters3d:true,fov:66,
+init(){const S=K.scene;S.fog.density=.0125;
+  const g=new THREE.TorusGeometry(R,T,22,130);g.rotateX(Math.PI/2);ring=K.wire(g,'line',.42);ring.material.side=THREE.DoubleSide;S.add(ring);
+  const g2=new THREE.TorusGeometry(R,T+2.4,10,60);g2.rotateX(Math.PI/2);skin=K.wire(g2,'text',.09);S.add(skin);
+  stars=K.stars(K.phone?700:1400,520,1.1);stars.material.fog=false;S.add(stars);
+  mu=new THREE.Group;K.set('MU',92).forEach(l=>{const m=new THREE.Mesh(K.letter(l.ch,92,.02),K.paint(new THREE.MeshBasicMaterial({fog:false}),'dim'));m.position.x=l.x;mu.add(m)});S.add(mu);
+  PROJECTS.forEach((p,i)=>{const m=patch(i,A[i+2]+.62);S.add(m);patches.push(m)});
+  K.set('development...',3.1).forEach((l,i)=>{const m=new THREE.Mesh(K.letter(l.ch,3.1,.3),K.paint(new THREE.MeshBasicMaterial({fog:false}),'text'));m.userData={x:l.x,i};S.add(m);letters.push(m)});
+  // a year of days as ribs of light round the tube: one hoop per week, seven arcs to a hoop
+  const seg=5,pos=new Float32Array(N*seg*2*3),op=new Float32Array(N*seg*2);let n=0;const a0=A[5]-.22,a1=A[5]+1.02;for(let i=0;i<N;i++){const w=i/7|0,d=i%7,a=lerp(a0,a1,w/52);for(let k=0;k<seg;k++)for(const e of[k,k+1]){const q=at(a,T-1.2,(d+.06+.88*e/seg)/7*TAU+.4);pos.set([q.x,q.y,q.z],n*3);op[n]=i===N-1?9:GRADES[i]/4;n++}}
+  const bg=new THREE.BufferGeometry;bg.setAttribute('position',new THREE.BufferAttribute(pos,3));bg.setAttribute('lv',new THREE.BufferAttribute(op,1));
+  // drawn as ribbons so they have width up close
+  const rb=[],lv=[],ix=[];for(let i=0;i<N;i++){const w=i/7|0,d=i%7,a=lerp(a0,a1,w/52),o=rb.length/3;for(let k=0;k<=seg;k++){const b=(d+.06+.88*k/seg)/7*TAU+.4;for(const s of[-1,1]){const q=at(a+s*.0062,T-1.2,b);rb.push(q.x,q.y,q.z);lv.push(i===N-1?9:GRADES[i]/4)}if(k<seg){const z=o+k*2;ix.push(z,z+1,z+2,z+1,z+3,z+2)}}}
+  const rg=new THREE.BufferGeometry;rg.setAttribute('position',new THREE.Float32BufferAttribute(rb,3));rg.setAttribute('lv',new THREE.Float32BufferAttribute(lv,1));rg.setIndex(ix);
+  const u={text:{value:new THREE.Color},accent:{value:new THREE.Color},bg:{value:new THREE.Color},t:{value:0}};for(const k of['text','accent','bg'])K.paint({uniforms:u},k);
+  bars=new THREE.Mesh(rg,new THREE.ShaderMaterial({uniforms:u,side:THREE.DoubleSide,transparent:true,vertexShader:`attribute float lv;varying float L,D;varying vec3 P;void main(){L=lv;P=position;vec4 m=modelViewMatrix*vec4(position,1.);D=length(m.xyz);gl_Position=projectionMatrix*m;}`,fragmentShader:`uniform vec3 text,accent,bg;uniform float t;varying float L,D;varying vec3 P;void main(){float today=step(2.,L),a=atan(P.z,P.x);float w=.75+.25*sin(a*26.-t*2.4);vec3 c=mix(text,accent,today);gl_FragColor=vec4(c,mix((.05+L*.9)*w,1.,today)*exp(-D*.011));\n#include <colorspace_fragment>\n}`}));S.add(bars);
+},
+frame(K,cam){const s=K.s;
+  // outside -> through the wall -> one lap -> out through the middle
+  const k=Math.min(5,Math.max(0,s-1e-6)|0),a=lerp(A[k],A[k+1],smooth(0,1,s-k)*.65+(s-k)*.35),inn=smooth(.12,.8,s)*(1-smooth(5.25,5.85,s));
+  const inside=at(a),ahead=at(a+.42),out0=V(-30,46,112),out1=V(0,K.phone?170:112,K.phone?74:58),end=s>3;
+  cam.position.lerpVectors(end?out1:out0,inside,inn);const look=(end?V(0,0,0):V(K.phone?-14:-50,4,0)).lerp(ahead,smooth(0,.75,inn));
+  // lean toward the wall that carries the video
+  const pn=Math.max(...[2,3,4].map(i=>near(s,i,.8)));look.lerp(at(a+.5,T*.35),pn*.8);
+  cam.up.set(0,1,0);cam.lookAt(look);if(!K.drag.on)spin*=Math.exp(-1.2*K.dt);else spin=K.drag.x*-.09;K.drag.x*=Math.exp(-6*K.dt);roll+=spin*K.dt;if(!K.drag.on)roll=damp(roll,Math.round(roll/TAU)*TAU,1.1,K.dt);
+  const r=(roll-clamp(K.v,-2,2)*.12)*inn;cam.rotateY(-K.ms.x*(inn>.5?.22:.05));cam.rotateX(K.ms.y*(inn>.5?.16:.04));cam.rotateZ(r);
+  fovk=damp(fovk,clamp(Math.abs(K.v)*7,0,16),5,K.dt);cam.fov=66+fovk+(K.phone?8:0);cam.updateProjectionMatrix();
+  ring.rotation.y=K.t*.012;skin.rotation.y=-K.t*.02;ring.material.opacity=.42-.2*pn*inn;
+  K.scene.fog.density=lerp(.0012,.0135,inn);stars.rotation.y=K.t*.004;
+  mu.position.set(-24,10,-70);mu.rotation.set(0,0,-.2);mu.visible=s<.8;
+  patches.forEach((m,i)=>m.visible=Math.abs(s-i-2)<1.3&&inn>.3||s>5.4);bars.material.uniforms.t.value=K.t;
+  // the word hangs across the tube, then you fly through it and it scatters
+  const la=A[1]+.42,c=at(la),t=V(-Math.sin(la),0,Math.cos(la)),side=V(Math.cos(la),0,Math.sin(la)),sc=smooth(1.02,1.75,s),big=K.phone?.55:1;letters.forEach(m=>{const u=m.userData,i=u.i,d=sc*sc;m.position.copy(c).addScaledVector(side,-u.x*big*(1+d*.6)+(rnd(i,1)-.5)*d*20).addScaledVector(t,(rnd(i,2)-.25)*d*46);m.position.y+=(K.phone?3:1.2)+(rnd(i,3)-.5)*d*24;m.lookAt(cam.position);m.rotateX(d*rnd(i,4)*5+Math.sin(K.t+i)*.05);m.rotateZ(d*(rnd(i,5)-.5)*7);m.scale.setScalar(big*(1+d));m.visible=s>.3&&s<1.75})}});
+}</script></body></html>

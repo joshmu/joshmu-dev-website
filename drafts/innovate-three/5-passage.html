@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head>{{head}}<title>Passage</title></head><body>
+<script>{
+// Your ring is a doorway. Through it is another world, and through that one's ring, the next.
+const N=GRADES.length,Zs=[24,-28,-110,-190,-270,-350,-430],RZ=[-62,-142,-222,-302],C=[null,'#46344e','#0b0b0c','#1a202c',null],W=[],door=[],ring=[];let RT=[],letters=[],hubMu,note,cones=[],words=[],waves=[],pill,cage,halo,photo,cz=24,roll=0,dm=new THREE.Object3D;
+const col=c=>new THREE.Color(c),basic=(c,o={})=>new THREE.MeshBasicMaterial({color:c,...o});
+K.start({letters3d:true,fov:60,dpr:1.4,resize(){if(!K.R)return;const v=K.R.getDrawingBufferSize(new THREE.Vector2);RT.forEach(t=>t.dispose());RT=[1,.5].map(k=>new THREE.WebGLRenderTarget(Math.max(2,v.x*k|0),Math.max(2,v.y*k|0),{type:THREE.HalfFloatType,samples:k===1?2:0}))},
+init(){W[0]=K.scene;for(let i=1;i<5;i++){const s=W[i]=new THREE.Scene;s.background=col(C[i]||0);s.fog=new THREE.FogExp2(C[i]||0,.0095)}W[1].fog.density=.0062;K.scene.fog.density=.006;K.paint({color:W[4].background},'bg');K.paint({color:W[4].fog.color},'bg');
+  RZ.forEach((z,i)=>{const g=new THREE.Group,w=K.wire(new THREE.TorusGeometry(10,3,16,100),'line',.6);w.material.fog=false;const d=new THREE.Mesh(new THREE.CircleGeometry(7.4,64),new THREE.ShaderMaterial({uniforms:{t:{value:null},r:{value:new THREE.Vector2}},side:THREE.DoubleSide,vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D t;uniform vec2 r;void main(){gl_FragColor=vec4(texture2D(t,gl_FragCoord.xy/r).rgb,1.);\n#include <colorspace_fragment>\n}'}));g.add(w,d);g.position.z=z;g.userData={w,d};W[i].add(g);ring.push(g)});
+  // hub: the site as it is
+  const st=K.stars(700,260,.8);W[0].add(st);W[0].userData.st=st;hubMu=new THREE.Group;K.set('MU',58).forEach(l=>{const m=new THREE.Mesh(K.letter(l.ch,58,.01),K.paint(basic(0,{fog:false}),'dim'));m.position.x=l.x;hubMu.add(m)});hubMu.position.set(-10,0,-66);hubMu.rotation.z=-.2;W[0].add(hubMu);
+  K.set('development...',2.7).forEach((l,i)=>{const m=new THREE.Mesh(K.letter(l.ch,2.7,.03),K.paint(basic(0),'text'));m.userData={x:l.x,i};W[0].add(m);letters.push(m)});
+  // each project's screen is a door that swings out of the way as you walk on
+  PROJECTS.forEach((p,i)=>{const w=17,h=new THREE.Group,s=K.screen(i,w);s.traverse(o=>{if(o.material)o.material.fog=false});s.position.x=w/2;h.add(s);W[i+1].add(h);door.push({h,w})});
+  // VideoNote: its yellow half and plum half, with notes pinned along a timeline
+  {const s=W[1],n=150,Y='#faed26';note=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),basic(0xffffff),n);for(let i=0;i<n;i++){const z=-66-(i/n)*150,right=i%2;dm.position.set(right?13+rnd(i,1)*26:-14-rnd(i,1)*26,(rnd(i,2)-.45)*30,z);dm.scale.set(4+rnd(i,3)*9,right?.7:3+rnd(i,4)*6,.25);dm.rotation.set(0,0,0);dm.updateMatrix();note.setMatrixAt(i,dm.matrix);note.setColorAt(i,col(right?(i%14===1?'#6d5bd0':'#7a6189'):(i%6?Y:'#fff27a')))}note.frustumCulled=false;s.add(note);
+    const l=new THREE.Mesh(new THREE.BoxGeometry(.18,.18,170),basic('#8a7298'));l.position.set(0,-9,-145);s.add(l);for(let i=0;i<34;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.4,2.2,.4),basic(i%5?'#ff8a3c':Y));m.position.set(0,-8.3,-68-i*4.6);s.add(m)}}
+  // joshmu.com: a stage. You tip over on the way in, because he is standing on his head
+  {const s=W[2],t=new THREE.Texture(new Image);t.colorSpace=THREE.SRGBColorSpace;t.image.onload=()=>t.needsUpdate=true;t.image.src=PROJECTS[1].img;photo=new THREE.Mesh(new THREE.PlaneGeometry(150,101),basic('#9a9a9a',{map:t,fog:false}));photo.position.set(0,10,-262);s.add(photo);
+    for(let i=0;i<7;i++){const g=new THREE.ConeGeometry(5.5,44,28,1,true);g.translate(0,-22,0);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:i%3?'#f6e7d0':'#f06543',transparent:true,opacity:.085,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));m.position.set((i-3)*9,27,-168-(i%3)*18);m.userData.i=i;s.add(m);cones.push(m)}
+    const gr=new THREE.GridHelper(160,54,'#f06543','#3a3a3c');gr.position.set(0,-10,-200);s.add(gr)}
+  // AID Online: the instructions arrive one at a time, and the sound of them spreads
+  document.fonts.load('500 62px Inter').then(()=>{const s=W[3],tx=PROJECTS[2].description.split(' '),L=[];while(tx.length)L.push(tx.splice(0,4).join(' '));L.forEach((t,i)=>{const c=document.createElement('canvas'),x=c.getContext('2d');c.width=1024;c.height=96;x.font='500 52px Inter';x.fillStyle='#fff';x.textBaseline='middle';x.fillText(t,4,50);const T=new THREE.CanvasTexture(c);T.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(14.5,1.36),basic('#e2e8f0',{map:T,transparent:true,depthWrite:false,fog:false}));m.position.set(-1.2,K.phone?5.6:-5.3-i*.98,Zs[4]-(K.phone?25:18.5));m.userData.i=i;s.add(m);words.push(m)})});{const s=W[3];
+    for(let i=0;i<16;i++){const p=[];for(let k=0;k<96;k++)p.push(V(Math.cos(k/96*TAU),Math.sin(k/96*TAU),0));const m=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(p),new THREE.LineBasicMaterial({color:'#8fa3c0',transparent:true,fog:false}));m.position.z=-300;m.userData.i=i;s.add(m);waves.push(m)}}
+  // out the other side: the year as ground, the ring as sky
+  {const s=W[4],q=K.stars(700,260,.8);q.position.z=-440;s.add(q);pill=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}),N);cage=new THREE.InstancedMesh(pill.geometry,K.paint(new THREE.MeshBasicMaterial({wireframe:true,transparent:true,opacity:.4}),'line'),N);cage.instanceMatrix=pill.instanceMatrix;cage.frustumCulled=false;s.add(cage);for(let i=0;i<N;i++)pill.setColorAt(i,K.col.bg);pill.frustumCulled=false;s.add(pill);halo=K.wire(new THREE.TorusGeometry(20,6,16,100),'line',.45);halo.position.set(0,2,-478);halo.material.fog=false;s.add(halo)}
+  document.fonts.load('500 62px Inter').then(()=>{})},
+frame(K,cam){const s=K.s,k=Math.min(5,s|0),z=lerp(Zs[k],Zs[k+1],smooth(0,1,s-k)*.8+(s-k)*.2);cz=z;
+  const h=smooth(0,.95,s),r0=ring[0];r0.position.set(lerp(K.phone?4:15,0,h),lerp(3,0,h),lerp(K.phone?-26:-14,RZ[0],h));r0.rotation.set(lerp(.32,0,h)+K.ms.y*-.06,lerp(-.42,0,h)+K.ms.x*.08,0);
+  ring.forEach((g,i)=>{g.userData.w.rotation.z=K.t*.05*(i%2?-1:1);const pulse=1+.0*i;g.userData.w.scale.setScalar(pulse)});
+  const sway=1-near(0,((z+62)%80)/80,.2);cam.position.set(K.ms.x*1.6*smooth(0,1,Math.min(...RZ.map(r=>Math.abs(r-z)))/14),K.ms.y*1.1*smooth(0,1,Math.min(...RZ.map(r=>Math.abs(r-z)))/14),z);cam.rotation.set(K.ms.y*.05+K.drag.y*-.002,-K.ms.x*.07+K.drag.x*.0022,0);if(!K.drag.on){K.drag.x*=Math.exp(-2.5*K.dt);K.drag.y*=Math.exp(-2.5*K.dt)}
+  roll=Math.PI*(1-smooth(2.42,2.86,s))*(s>2.0?smooth(2.06,2.4,s):0);cam.rotateZ(roll);
+  cam.fov=60+(K.phone?14:0)+clamp(Math.abs(K.v)*8,0,18);cam.updateProjectionMatrix();
+  hubMu.rotation.z=-.2;W[0].userData.st.rotation.z=K.t*.004;
+  const sc=smooth(1.03,1.55,s);letters.forEach(m=>{const u=m.userData,i=u.i,b=K.phone?.62:1;m.position.set((u.x*b+(K.phone?0:7))*(1+sc*.8)+(rnd(i,1)-.5)*sc*26,(K.phone?4:0)+(rnd(i,2)-.5)*sc*30,-50+sc*(rnd(i,3)*26-4));m.rotation.set(sc*rnd(i,4)*5,sc*rnd(i,5)*4,sc*(rnd(i,6)-.5)*7);m.scale.setScalar(b*smooth(.15,.7,s));});
+  door.forEach((d,i)=>{const o=smooth(i+2.12,i+2.62,s),a=smooth(i+1.45,i+1.95,s),zz=Zs[i+2]-(K.phone?25:18.5);d.h.position.set(-d.w/2,lerp(-16,K.phone?.5:0,a),zz);d.h.rotation.set(0,o*1.95+(1-a)*.5,0)});
+  cones.forEach(m=>{m.rotation.z=Math.sin(K.t*.5+m.userData.i*1.3)*.35;m.rotation.x=Math.cos(K.t*.37+m.userData.i)*.2});
+  const beat=K.calm?99:(K.t*.75)%((words.length||6)+4);words.forEach(m=>{const a=beat-m.userData.i;m.material.opacity=(K.phone?+(a>=0&&a<1):a<0?.05:lerp(.42,1,Math.exp(-a*.7)))*(1-smooth(4.1,4.45,s))*smooth(3.5,3.9,s);m.scale.setScalar(1+.05*Math.exp(-Math.max(0,a)*2)*(a>=0?1:0))});
+  waves.forEach(m=>{const u=((m.userData.i/16+K.t*.05)%1);m.scale.setScalar(8+u*70);m.material.opacity=(1-u)*.55;m.position.z=-300-u*34});
+  const vert=K.phone;for(let i=0;i<N;i++){const w=i/7|0,q=i%7,ht=.4+GRADES[i]*(1.1+.45*Math.sin(K.t*.9+w*.35+q*.6));dm.position.set((q-3)*(vert?2.7:4.6),-13.5+ht/2,-338-w*2.35);dm.scale.set(vert?2.3:4,ht,1.95);dm.rotation.set(0,0,0);dm.updateMatrix();pill.setMatrixAt(i,dm.matrix);pill.setColorAt(i,i===N-1?K.col.accent:K._c.copy(K.col.bg).lerp(K.col.text,.003+GRADES[i]*.011))}pill.instanceMatrix.needsUpdate=pill.instanceColor.needsUpdate=true;
+  const e=smooth(5.2,6,s);halo.position.set(lerp(30,0,e),lerp(20,0,e),lerp(-520,-476,e));halo.rotation.set(lerp(.6,.1*Math.sin(K.t*.4),e),lerp(.5,.1*Math.cos(K.t*.4),e),K.t*.03)},
+render(R,S,cam){let i=0;while(i<4&&cam.position.z<ring[i].position.z+.3)i++;
+  const clip=n=>{R.clippingPlanes=[new THREE.Plane(V(0,0,-1),ring[n].position.z+4)]};
+  // furthest world first, so a ring can show the ring behind it
+  if(i<3){clip(i+1);if(i<2){ring[i+2].userData.d.visible=false}R.setRenderTarget(RT[1]);R.render(W[i+2],cam);if(i<2)ring[i+2].userData.d.visible=true}
+  if(i<4){clip(i);if(i<3){const u=ring[i+1].userData.d.material.uniforms;u.t.value=RT[1].texture;u.r.value.set(RT[0].width,RT[0].height)}R.setRenderTarget(RT[0]);R.render(W[i+1],cam);const u=ring[i].userData.d.material.uniforms;u.t.value=RT[0].texture;R.setRenderTarget(null);R.getDrawingBufferSize(u.r.value)}
+  R.clippingPlanes=[];R.setRenderTarget(null);R.render(W[i],cam)}});
+}</script></body></html>

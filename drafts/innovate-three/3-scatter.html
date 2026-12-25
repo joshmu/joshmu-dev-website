@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head>{{head}}<title>Scatter</title><style>
+.card h2,.card ul{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body.grab,body.grab *{cursor:grabbing}#gl{touch-action:pan-y}
+@media(max-width:820px){#hero .st>p{position:absolute;bottom:22vh}}
+</style></head><body>
+<script>{
+// "development..." falls apart when you scroll today. Here every word on the site is made of objects that can.
+const WORDS=['JOSH MU','development...','VIDEONOTE','JOSHMU.COM','AID ONLINE','','hello@'],N=GRADES.length;
+const pool=[],byCh={};let days,dv,slabs=[],mu,torus,held=null,off=V(),stars,tags=[],dummy=new THREE.Object3D,VW=60,VH=36;const DZ=44;
+const ray=new THREE.Raycaster,hit=(z=0)=>{ray.setFromCamera(K.mouse,K.cam);const o=ray.ray.origin,d=ray.ray.direction;return o.clone().addScaledVector(d,(z-o.z)/d.z)};
+const body=(m,r,x)=>({m,r,v:V(),w:V(),free:0,home:null,size:1,...x});
+const layout=[];
+function place(){VH=2*DZ*Math.tan(25*Math.PI/180);VW=VH*K.W/K.H;WORDS.forEach((w,k)=>{const l=layout[k];if(!l)return;const card=k>=2&&k<=4,room=card&&!K.phone?VW*.5:VW*(K.phone?.9:.72),sz=Math.min(room/l.width,k===1?4:k===6?5:card?6:11),cx=0,cy=k===0?(K.phone?3:3.5):card?(K.phone?VH*.13:VH*.3):k===1?(K.phone?2:0):K.phone?9:8.5;l.forEach(o=>{o.p=V(cx+o.x*sz,cy,0);o.s=sz})})}
+K.start({letters3d:true,name3d:true,fov:50,resize:place,
+init(){const S=K.scene;S.fog.density=.0035;K.cam.position.z=DZ;
+  S.add(new THREE.HemisphereLight(0xffffff,0x444444,2.1));const L=new THREE.DirectionalLight(0xffffff,2.4);L.position.set(-10,18,24);S.add(L);
+  torus=K.wire(new THREE.TorusGeometry(26,7.8,16,100),'line',.3);torus.position.set(22,2,-34);S.add(torus);stars=K.stars(500,240,.6);S.add(stars);
+  mu=new THREE.Group;K.set('MU',70).forEach(l=>{const m=new THREE.Mesh(K.letter(l.ch,70,.01),K.paint(new THREE.MeshBasicMaterial({fog:false}),'dim'));m.position.x=l.x;mu.add(m)});mu.position.set(-8,-2,-60);mu.rotation.z=-.2;S.add(mu);
+  // one pool of letters is shared by every word: the J in JOSH MU is the J in JOSHMU.COM
+  const mat=K.paint(new THREE.MeshStandardMaterial({roughness:.55,metalness:.05}),'text');
+  WORDS.forEach((w,k)=>{if(!w){layout[k]=[];return}const row=K.set(w,1),used={};layout[k]=row.filter(o=>o.ch!==' ');layout[k].width=row.width;layout[k].forEach(o=>{const n=used[o.ch]=(used[o.ch]||0)+1;byCh[o.ch]??=[];if(byCh[o.ch].length<n){const m=new THREE.Mesh(K.letter(o.ch,1,.28),mat),i=pool.length;m.position.set((rnd(i,1)-.5)*60,(rnd(i,2)-.5)*34,-6-rnd(i,3)*16);const b=body(m,.42,{i,ch:o.ch});b.size=2.4;m.userData.b=b;S.add(m);pool.push(b);byCh[o.ch].push(b)}o.b=byCh[o.ch][n-1]})});
+  // the stack badges become loose objects around the screen they belong to
+  PROJECTS.forEach((p,k)=>p.stack.forEach((t,j)=>{const c=document.createElement('canvas'),x=c.getContext('2d');x.font='600 44px Inter';const w=x.measureText(t.toUpperCase()).width+44;c.width=w;c.height=76;const T=new THREE.CanvasTexture(c);T.colorSpace=THREE.SRGBColorSpace;const W=w/76*1.5,m=new THREE.Mesh(new THREE.BoxGeometry(W,1.5,.4),[0,1,2,3].map(()=>K.paint(new THREE.MeshStandardMaterial,'text')).concat([0,1].map(()=>new THREE.MeshBasicMaterial({map:T}))));
+    const b=body(m,W*.36,{i:100+k*20+j,k:k+2,j,n:p.stack.length,W});b.draw=()=>{const c2=getComputedStyle(document.body);x.fillStyle=c2.getPropertyValue('--bg');x.fillRect(0,0,w,76);x.strokeStyle=x.fillStyle=c2.getPropertyValue('--text');x.lineWidth=3;x.strokeRect(2,2,w-4,72);x.font='600 40px Inter';x.textBaseline='middle';x.fillText(t.toUpperCase(),22,40);T.needsUpdate=true};b.draw();m.userData.b=b;m.position.set((rnd(b.i,1)-.5)*50,-40,-10);S.add(m);tags.push(b)}));
+  PROJECTS.forEach((p,i)=>{const g=K.screen(i,1);const m=new THREE.Mesh(new THREE.BoxGeometry(1.03,.55,.03),K.paint(new THREE.MeshStandardMaterial,'dim'));m.position.z=-.018;g.add(m);const b=body(g,0,{k:i+2,i:200+i,tilt:V()});g.traverse(o=>o.userData.b=b);S.add(g);slabs.push(b)});
+  // 370 days: the dust between words, the calendar when their turn comes
+  days=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({roughness:.8}),N);days.frustumCulled=false;S.add(days);dv=GRADES.map((g,i)=>({p:V((rnd(i,1)-.5)*110,(rnd(i,2)-.5)*60,-30*rnd(i,3)-4),v:V(),a:rnd(i,4)*6}));
+  place();document.fonts.ready.then(()=>tags.forEach(b=>b.draw()));
+  const pick=()=>{ray.setFromCamera(K.mouse,K.cam);const h=ray.intersectObjects([...pool,...tags,...slabs].map(b=>b.m),true).find(h=>h.object.userData.b);return h&&[h.object.userData.b,h.point]};
+  K.down=e=>{const h=pick();if(!h)return;held=h[0];held.z=h[1].z;off.copy(held.m.position).sub(hit(held.z));held.trail=[];document.body.classList.add('grab');if(e.pointerType!=='mouse')held.touch=1};
+  K.up=(e,tap)=>{document.body.classList.remove('grab');if(!held)return;const b=held;held=null;if(tap){if(K.s<.5){blast(b.m.position);K.cycle()}else{b.free=.9;b.v.set((rnd(b.i,K.t)-.5)*20,22,8);b.w.set(6,9,3)}}else{b.free=b.r?1.7:.0;b.v.clampLength(0,70);b.w.set(b.v.y*-.12,b.v.x*.12,b.v.x*-.05)}};
+  addEventListener('touchmove',e=>{if(held)e.preventDefault()},{passive:false});K.onName=()=>{blast(V(0,3,0));K.cycle()}},
+onTheme(){setTimeout(()=>tags.forEach(b=>b.draw()),30)},
+frame(K,cam){const s=K.s,dt=K.dt,near1=Math.round(s),on=near(s,near1,.5);cam.position.x=K.ms.x*2.2;cam.position.y=K.ms.y*1.4;cam.lookAt(0,0,0);
+  const cur=layout[near1]||[],tight=smooth(.1,.55,on);pool.forEach(b=>b.home=null);if(tight>0)cur.forEach(o=>{o.b.home=o.p;o.b.ts=o.s});
+  const slabW=K.phone?VW*.92:Math.min(VW*.52,31),slabY=K.phone?-VH*.05:-3.2;
+  tags.forEach(b=>{b.home=null;if(b.k===near1&&tight>0&&!K.phone){const per=5,row=b.j/per|0,c=b.j%per,rowN=Math.min(per,b.n-row*per);b.home=b._h||(b._h=V());b.home.set((c-(rowN-1)/2)*6.6*Math.min(1,VW/76),-VH/2+4.6-row*2.3+(b.n>5?1.6:0),3+Math.sin(b.i)*1);b.ts=Math.min(1,VW/76)}});
+  const all=pool.concat(tags),m=hit(0);
+  all.forEach(b=>{const p=b.m.position;b.free=Math.max(0,b.free-dt);if(b===held){const t=hit(b.z).add(off),q=b._l||(b._l=p.clone());p.lerp(t,1-Math.exp(-22*dt));b.v.lerp(K._v.copy(p).sub(q).divideScalar(dt||.016),.4);q.copy(p);return}b._l=null;
+    if(b.home&&!b.free){const k=70*tight,c=11;b.v.x+=((b.home.x-p.x)*k-b.v.x*c)*dt;b.v.y+=((b.home.y-p.y)*k-b.v.y*c)*dt;b.v.z+=((b.home.z-p.z)*k-b.v.z*c)*dt;b.m.quaternion.slerp(K._q,1-Math.exp(-7*tight*dt));b.w.multiplyScalar(Math.exp(-6*dt));b.size=damp(b.size,b.ts,6,dt)}
+    else{const t=K.t*.12+b.i*1.7,tg=b.k&&(Math.abs(s-b.k)>.7||K.phone);const hx=Math.sin(t*1.3+b.i)*VW*.55,hy=tg?-VH*1.5:Math.cos(t+b.i*2.1)*VH*.5,hz=-14+Math.sin(t*.7+b.i)*8;const f=b.free?0:.8;b.v.x+=((hx-p.x)*f-b.v.x*.7)*dt;b.v.y+=((hy-p.y)*f-b.v.y*.7+K.v*4)*dt;b.v.z+=((hz-p.z)*f-b.v.z*.7)*dt;b.w.x+=(Math.sin(b.i)*.5-b.w.x*.4)*dt;b.w.y+=(Math.cos(b.i*2)*.6-b.w.y*.4)*dt;b.w.z+=(Math.sin(b.i*3)*.3-b.w.z*.4)*dt;b.size=damp(b.size,b.k?.8:2.1,2,dt)}
+    // the pointer pushes through the crowd
+    const dx=p.x-m.x,dy=p.y-m.y,d=Math.hypot(dx,dy),r=3.4;if(!K.calm&&K.px!=null&&!held&&d<r&&Math.abs(p.z)<7){const q=(1-d/r)*190*dt;b.v.x+=dx/(d+.1)*q;b.v.y+=dy/(d+.1)*q;b.w.y+=dx*q*.12;b.w.x-=dy*q*.12}
+    b.v.clampLength(0,90);p.addScaledVector(b.v,dt);const a=b.w.length()*dt;if(a>1e-5)b.m.quaternion.premultiply(K._q2.setFromAxisAngle(K._v.copy(b.w).normalize(),a));b.m.scale.setScalar(b.size)});
+  for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){const a=all[i],b=all[j];if(a.home&&b.home&&!a.free&&!b.free)continue;const d=K._v.copy(b.m.position).sub(a.m.position),r=a.r*(a.k?a.size:a.size)+b.r*b.size,l=d.length();if(l<r&&l>0){d.divideScalar(l);const rv=b.v.dot(d)-a.v.dot(d);if(rv<0){a.v.addScaledVector(d,rv*.9);b.v.addScaledVector(d,-rv*.9);a.w.addScaledVector(d,rv*.1);b.w.addScaledVector(d,-rv*.1)}const pen=(r-l)*.35;if(a!==held)a.m.position.addScaledVector(d,-pen);if(b!==held)b.m.position.addScaledVector(d,pen)}}
+  slabs.forEach((b,i)=>{const n=near(s,b.k,1),e=smooth(0,.6,n),dir=s<b.k?1:-1;b.m.visible=n>.01;if(b===held){b.tilt.x+=(clamp((K.mouse.x)*1.4,-1.2,1.2)-b.tilt.x)*.15;b.tilt.y+=(clamp(-K.mouse.y*1.2,-1,1)-b.tilt.y)*.15}else b.tilt.multiplyScalar(Math.exp(-3*dt));b.m.position.set(0,slabY-dir*(1-e)*VH*.95,-3-(1-e)*22);b.m.scale.setScalar(slabW);b.m.rotation.set(dir*(1-e)*1.4+b.tilt.y-K.ms.y*.1,b.tilt.x+K.ms.x*.16,(1-e)*dir*.7)});
+  // days
+  const cal=smooth(.35,.85,near(s,5,1)),end=smooth(.4,.95,near(s,6,1)),vert=K.phone,cs=vert?Math.min(VH*.72/53,VW/9):VW*.86/53;const cT=K.col.text,cB=K.col.bg,cA=K.col.accent;
+  dv.forEach((d,i)=>{const w=i/7|0,q=i%7;let hx,hy,hz;const t=K.t*.05+d.a;const ax=Math.sin(t+i)*VW*.8,ay=Math.cos(t*1.2+i*3)*VH*.65,az=-26+rnd(i,3)*18;hx=ax;hy=ay;hz=az;
+    if(cal>0){hx=lerp(hx,vert?(q-3)*cs*2:(w-26)*cs,cal);hy=lerp(hy,vert?(26-w)*cs:(3-q)*cs,cal);hz=lerp(hz,GRADES[i]*.2,cal)}
+    if(end>0){const a=i/N*TAU*7+K.t*.1,b=i/N*TAU+K.t*.05,r=(vert?VW*.34:15)+4.4*Math.cos(a);hx=lerp(hx,Math.cos(b)*r,end);hy=lerp(hy,Math.sin(b)*r+(vert?0:0),end);hz=lerp(hz,Math.sin(a)*4.4-4,end)}
+    const k=K.calm?0:24,p=d.p;if(K.calm){p.set(hx,hy,hz);d.v.set(0,0,0)}d.v.x+=((hx-p.x)*k-d.v.x*7)*dt;d.v.y+=((hy-p.y)*k-d.v.y*7)*dt;d.v.z+=((hz-p.z)*k-d.v.z*7)*dt;const dx=p.x-m.x,dy=p.y-m.y,l=Math.hypot(dx,dy);if(!K.calm&&K.px!=null&&l<4.5&&cal+end>.5){const f=(1-l/4.5)*320*dt;d.v.x+=dx/(l+.1)*f;d.v.y+=dy/(l+.1)*f;d.v.z+=f*.9}p.addScaledVector(d.v,dt);
+    dummy.position.copy(p);const z=lerp(.16+GRADES[i]*.05,cs*.74,cal);dummy.scale.set(vert?lerp(z,cs*1.8,cal):z,z,lerp(z,.3+GRADES[i]*.4,cal));dummy.rotation.set(d.v.y*.06,d.v.x*.06,(1-cal)*d.a);dummy.updateMatrix();days.setMatrixAt(i,dummy.matrix);days.setColorAt(i,i===N-1?cA:K._c.copy(cB).lerp(cT,.12+GRADES[i]*.215))});days.instanceMatrix.needsUpdate=true;days.instanceColor.needsUpdate=true;
+  {const e=smooth(5,6,s);torus.rotation.set(lerp(.4+K.t*.024+s*.35,.12*Math.sin(K.t*.3),e),lerp(K.t*.012+s*.2,.12*Math.cos(K.t*.3),e),K.t*.02)};torus.position.x=lerp(22,0,smooth(5,6,s));torus.position.z=-44+s*.8;torus.material.opacity=.32;stars.rotation.y=s*.12;mu.position.y=-2+s*26}});
+K._v=V();K._q=new THREE.Quaternion;K._q2=new THREE.Quaternion;
+function blast(c){pool.concat(tags).forEach(b=>{if(!b.home)return;const d=b.m.position.clone().sub(c);d.z+=4;b.free=1.15;b.v.addScaledVector(d.normalize(),26+rnd(b.i,8)*22);b.w.set((rnd(b.i,5)-.5)*14,(rnd(b.i,6)-.5)*14,(rnd(b.i,7)-.5)*14)});dv.forEach(d=>{const q=d.p.clone().sub(c),l=q.length();d.v.addScaledVector(q.normalize(),900/(l+12))})}
+}</script></body></html>
