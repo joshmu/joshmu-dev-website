@@ -1,0 +1,19 @@
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Archivo;src:url({{archivo.woff2}}) format("woff2");font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:Newsreader;src:url({{newsreader.woff2}}) format("woff2");font-weight:300 700}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;-webkit-text-size-adjust:100%}
+body{font:16px/1.5 Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}h1,h2,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+</style>
+<script>
+const GRADES=[..."{{grades.txt}}"].map(Number);
+const PROJECTS=[
+{id:"videonote",title:"VideoNote",type:"Full Stack Web App",description:"A slick video review app, with the ability to share projects with guests.",stack:["React","NextJS","Tailwind","Serverless","Nodejs","MongoDB","Mongoose","JWT","Typescript"],website:"https://videonote.app",github:"https://github.com/joshmu/videonote",img:"{{videonote.webp}}",video:"{{videonote.mp4}}"},
+{id:"dance",title:"joshmu.com",type:"NextJS React Website",description:"The official website of professional dancer and yoga practitioner Josh Mu.",stack:["React","NextJS","Nodejs","Serverless","Tailwind"],website:"https://joshmu.com",github:"https://github.com/joshmu/joshmu-dance-website",img:"{{dance.webp}}",video:"{{dance.mp4}}"},
+{id:"aid",title:"AID Online",type:"Full Stack Web App",description:"A web application which delivers auto generated choreographic scores in both text and audio for live performance outcomes and as a teaching tool.",stack:["React","Parcel","Socket.io","Nodejs","Express","Google TTS Api","Heroku","Tracery","Compromise","Tailwind"],website:"https://aid.alisdairmacindoe.com",github:"https://github.com/joshmu/aid-online-code-sample",img:"{{aid.webp}}",video:"{{aid.mp4}}"}];
+const AVATAR="{{avatar.webp}}",CALM=matchMedia("(prefers-reduced-motion: reduce)").matches,YEAR=2026;
+const bare=u=>u.replace(/^https?:\/\/(github\.com\/)?/,"");
+</script>

@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><head>{{head}}<title>Zoom</title><style>
+body{background:#a75a35;color:#fff;overflow-x:hidden}
+#cam{position:fixed;inset:0;overflow:hidden}
+.sc{position:absolute;left:0;top:0;width:100vw;height:100%;overflow:hidden;transform-origin:0 0;contain:strict;pointer-events:none}
+.sc.on{pointer-events:auto}.sc>img,.sc>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slot{position:absolute;display:block;z-index:2;background:#000;box-shadow:0 6px 24px #0006}
+.tx{position:absolute;z-index:1}h1,h2{font:850 clamp(44px,8vw,132px)/.86 Archivo;font-stretch:108%;letter-spacing:-.045em}
+.d{font-size:clamp(16px,1.4vw,21px);line-height:1.4;max-width:30em;margin-top:14px}.st{font-size:14px;opacity:.85;margin-top:8px;max-width:38em}
+nav{display:flex;gap:0 20px;flex-wrap:wrap}nav a{padding:10px 0;font-weight:650}
+/* scenes */
+.me{background:#a75a35}.me>img{left:auto;right:0;width:min(100%,88.5vh);object-position:50% 0;mask-image:linear-gradient(90deg,#0000,#000 11%)}.me::before{content:"";position:absolute;inset:0;background:url({{avatar.webp}}) 0 0/700% 160%;filter:none}
+.vn{background:#46344e;color:#faed26}.vn video{inset:auto;left:0;top:0;width:100%;height:58%;object-fit:cover;object-position:left}
+.da{background:#111}.da::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 40%,#000c)}.da .tx{z-index:2}
+.ai{background:#1a202c}.ai ol{display:grid;gap:.5em}.ai li{opacity:.45;font-size:clamp(14px,1.2vw,18px)}.ai li:last-child{opacity:1;font-size:clamp(22px,2.9vw,44px);line-height:1.15;margin-top:.3em}
+.ai h2{color:transparent;-webkit-text-stroke:1.5px #e2e8f0}
+.yr{background:#050505}.yr .g{position:absolute;display:grid}.yr .g i{background:#f3f3f3}
+@media(max-width:820px){.me>img{top:auto;bottom:0;height:80%;width:100%;mask-image:linear-gradient(#0000,#000 16%)}.vn video{height:38%;object-position:42%}}
+.en{background:#f3f3f3;color:#050505}
+#hud{position:fixed;right:10px;top:50%;translate:0 -50%;z-index:9;display:flex;flex-direction:column-reverse;background:#000;border-radius:99px;padding:6px 0}
+#hud button{width:48px;height:44px;font-size:24px;line-height:1}
+</style></head><body><div id="cam"></div><div id="len"></div><div id="hud"><button aria-label="Zoom out">−</button><button aria-label="Zoom in">+</button></div>
+<script>{
+const cam=document.getElementById('cam'),len=document.getElementById('len'),ph=()=>innerWidth<=820,[v,d,a]=PROJECTS;
+const info=(p,h='')=>`<h2>${p.title}</h2><p class="d">${p.description}</p><p class="st">${p.stack.join(', ')}</p><nav><a href="${p.website}">${bare(p.website)}</a><a href="${p.github}">${bare(p.github)}</a></nav>`;
+const vid=p=>`<video src="${p.video}" poster="${p.img}" muted loop playsinline></video>`;
+// slot = [centre x, centre y, scale] of the next picture inside this one; desktop then phone
+const S=[
+ {c:'me',s:[.2,.3,.17],m:[.8,.12,.17],h:()=>`<img src="${AVATAR}" alt="Josh Mu"><div class="tx" style="left:5vw;bottom:${ph()?'88px':'9vh'}"><h1>Josh<br>Mu</h1><p class="d">I ♡ coffee &amp; code.</p></div>`},
+ {c:'vn',s:[.83,.72,.2],m:[.8,.85,.17],h:()=>`${vid(v)}<div class="tx" style="left:5vw;top:${ph()?'41%':'62%'};width:${ph()?'82vw':'58vw'}">${info(v)}</div>`},
+ {c:'da',s:[.2,.34,.17],m:[.2,.22,.18],h:()=>`<img src="${d.img}" alt="">${''}<div class="tx" style="left:5vw;right:5vw;bottom:${ph()?'76px':'7vh'}">${info(d)}</div>`},
+ {c:'ai',s:[.8,.5,.2],m:[.8,.2,.18],h:()=>`<div class="tx" style="left:5vw;top:${ph()?'9%':'11%'};width:${ph()?'86vw':'62vw'}"><h2>${ph()?'AID<br>Online':'AID Online'}</h2><ol style="margin:${ph()?'7vh':'5vh'} 0 2vh"><li>${a.type}</li><li>${a.stack.join(', ')}</li><li>${a.description}</li></ol><nav><a href="${a.website}">${bare(a.website)}</a><a href="${a.github}">${bare(a.github)}</a></nav></div>`},
+ {c:'yr',year:1,h:()=>`<div class="g"></div><div class="tx" style="left:5vw;top:${ph()?'3%':'9%'}"><p class="d" style="margin:0">My adventures in web development...</p></div>`},
+ {c:'en',s:[.5,.72,.17],m:[.5,.7,.2],h:()=>`<div class="tx" style="left:0;right:0;top:30%;text-align:center"><h2 style="font-size:clamp(30px,6.6vw,108px)"><a style="text-decoration:none" href="mailto:hello@joshmu.dev">hello@joshmu.dev</a></h2><p class="d" style="margin:18px auto">${YEAR} ✌️</p></div>`}];
+const K=S.length,el=S.map((s,i)=>{const e=document.createElement('section');e.className='sc '+s.c;cam.append(e);return e});let W,H,M=[],L;
+function build(){W=innerWidth;H=innerHeight;L=H*1.35;len.style.height=(K+.999)*L+H+'px';
+  S.forEach((s,i)=>{el[i].innerHTML=s.h();let cx,cy,q;
+    if(s.year){const g=el[i].querySelector('.g'),cols=ph()?14:31,rows=Math.ceil(GRADES.length/cols),gx=ph()?.05:.05,gy=ph()?.1:.18,cw=(1-2*gx)*W/cols,rh=(ph()?.78:.72)*H/rows;q=Math.min(cw/W,rh/H)*.98;
+      GRADES.forEach((v,n)=>{const c=n%cols,r=n/cols|0,x=gx*W+c*cw,y=gy*H+r*rh;if(n===GRADES.length-1){cx=(x+cw/2)/W;cy=(y+rh/2)/H}else{const b=document.createElement('i');b.style.cssText=`position:absolute;left:${x+(cw-q*W)/2}px;top:${y+(rh-q*H)/2}px;width:${q*W}px;height:${q*H}px;opacity:${.07+v*.23}`;g.append(b)}})}
+    else[cx,cy,q]=ph()?s.m:s.s;
+    M[i]={q,tx:cx*W-q*W/2,ty:cy*H-q*H/2};M[i].fx=M[i].tx/(1-q);M[i].fy=M[i].ty/(1-q);
+    const b=document.createElement('button');b.className='slot';b.setAttribute('aria-label','Go in');b.style.cssText=`left:${M[i].tx}px;top:${M[i].ty}px;width:${q*W}px;height:${q*H}px`;b.onclick=()=>step(1);el[i].append(b)});
+}
+const rest=f=>{const x=Math.min(1,Math.max(0,(f-.22)/.78));return x*x*(3-2*x)};let last=-1,go=null;
+function place(){
+  let y=scrollY;if(y>=K*L){scrollTo(0,y-K*L);y-=K*L}
+  const s=y/L,k=s|0,z=rest(s-k);
+  if(y!==last){last=y;el.forEach(e=>e.style.display='none');let sc=1,x=0,Y=0;const m=M[k%K];sc=m.q**-z;x=m.fx*(1-sc);Y=m.fy*(1-sc);
+    for(let j=0;j<4;j++){const i=(k+j)%K,e=el[i];if(sc*W<2)break;e.style.display='block';e.style.zIndex=j+1;e.style.transform=`translate(${x}px,${Y}px) scale(${sc})`;const on=j===(z>.6?1:0);e.classList.toggle('on',on);e.inert=!on;
+      e.style.opacity=1;const vd=e.querySelector('video');if(vd&&!CALM)sc>.08&&sc<6?vd.play().catch(()=>{}):vd.pause();
+      const n=M[i];x+=n.tx*sc;Y+=n.ty*sc;sc*=n.q}}
+  requestAnimationFrame(place)}
+function step(n){const k=Math.round(scrollY/L)+n;const from=scrollY,to=(k<0?K-1:k)*L,t0=performance.now(),D=CALM?1:1500;if(k<0)return scrollTo(0,to);
+  cancelAnimationFrame(go);(function f(t){const p=Math.min(1,Math.max(0,(t-t0)/D)),e=p<.5?2*p*p:1-(-2*p+2)**2/2;scrollTo(0,from+(to-from)*e);if(p<1)go=requestAnimationFrame(f)})(t0)}
+const [o,i]=document.querySelectorAll('#hud button');o.onclick=()=>step(-1);i.onclick=()=>step(1);
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='Enter'&&e.target===document.body)step(1);if(e.key==='ArrowLeft'||e.key==='Escape')step(-1)});
+['wheel','touchstart'].forEach(t=>addEventListener(t,()=>cancelAnimationFrame(go),{passive:true}));
+let w0;addEventListener('resize',()=>{if(innerWidth===w0&&Math.abs(innerHeight-H)<120)return;const p=scrollY/L;w0=innerWidth;build();scrollTo(0,p*L);last=-1});
+if('scrollRestoration'in history)history.scrollRestoration='manual';w0=innerWidth;build();place();
+}</script></body></html>

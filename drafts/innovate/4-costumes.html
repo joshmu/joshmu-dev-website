@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head>{{head}}<title>Costumes</title><style>
+html,body,#a{height:100%}body{background:#050505;color:#f3f3f3;overflow:hidden}
+#a{position:relative;overflow:hidden}
+#home{position:fixed;z-index:20;left:14px;top:10px;height:44px;padding:0 14px;font:800 20px/44px Archivo;letter-spacing:-.02em;mix-blend-mode:difference;color:#fff}
+#a.rack #homeb{display:none}
+/* rack: three ways to wear the same site */
+.rack{display:grid;grid-template-columns:repeat(3,1fr)}
+.rack button{position:relative;overflow:hidden;text-align:left;display:flex;align-items:flex-end;padding:clamp(14px,2vw,32px);transition:flex 1s}
+.rack img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:scale .8s}.rack button:hover img{scale:1.05}
+.rack span{position:relative;font:800 clamp(22px,2.7vw,46px)/1 Archivo;letter-spacing:-.03em}
+.rack h1{position:absolute;left:0;right:0;top:25%;translate:0 -50%;white-space:nowrap;text-align:center;font:900 clamp(64px,16.5vw,300px)/.8 Archivo;font-stretch:112%;letter-spacing:-.06em;pointer-events:none;mix-blend-mode:difference;color:#fff;z-index:2}
+.rack p{position:absolute;left:0;right:0;top:25%;margin-top:clamp(40px,7.6vw,140px);text-align:center;z-index:2;pointer-events:none;font-size:clamp(17px,1.5vw,22px);mix-blend-mode:difference;color:#fff}
+.r1{background:#46344e;color:#faed26}.r1::before{content:"";position:absolute;inset:0 50% 0 0;background:#faed26}.r1 span{mix-blend-mode:normal;color:#faed26;margin-left:50%}
+.r3{background:#1a202c}.r3 span{color:transparent;-webkit-text-stroke:1px #e2e8f0}
+/* VideoNote: the site as a video you can annotate */
+.vn{background:#46344e;color:#efe6f2;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) minmax(260px,30%)}
+.vn figure{margin:0;background:#000;position:relative;display:grid;place-items:center}.vn video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.vn figure{min-height:0;overflow:hidden}
+.vn aside{overflow:auto;padding:64px 0 12px}.vn li button{display:grid;grid-template-columns:52px 1fr;gap:4px;width:100%;text-align:left;padding:9px 16px;border-bottom:1px solid #fff1;line-height:1.35;min-height:44px;align-items:center}
+.vn time{color:#faed26;opacity:.75;font-variant-numeric:tabular-nums}.vn .now{background:#6d5bd0;color:#fff}.vn .now time{opacity:1}.vn li a{display:block;padding:9px 16px 9px 72px;border-bottom:1px solid #fff1}
+.bar{grid-column:1/-1;background:#33243a;padding:12px 16px 16px;display:grid;gap:10px}.bar form{display:flex;gap:10px;align-items:center}.bar input{flex:1;background:#46344e;border:1px solid #0000;color:#fff;font:16px Archivo;padding:11px 12px;border-radius:3px}.bar input:focus{outline:2px solid #faed26}.bar form button{background:#faed26;color:#2b1c33;font-weight:700;height:44px;padding:0 18px;border-radius:3px}
+.tl{position:relative;height:28px;cursor:pointer;touch-action:none}.tl::before{content:"";position:absolute;left:0;right:0;top:12px;height:4px;background:#5b476a}.tl b{position:absolute;left:0;top:12px;height:4px;background:#faed26}.tl i{position:absolute;top:6px;width:4px;height:16px;margin-left:-2px;background:#ff8a3c}
+/* AID: the site read out, one instruction at a time */
+.ai{background:#1a202c;color:#e2e8f0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:clamp(56px,7vh,80px) max(5vw,18px) 18px}
+.ai h2{font:800 clamp(30px,5vw,68px)/1 Archivo;text-align:center;color:transparent;-webkit-text-stroke:1.2px #cbd5e0;letter-spacing:.01em}
+.ai ol{overflow:auto;display:flex;flex-direction:column;padding:3vh 0;width:100%;max-width:1000px;margin:auto;height:100%}.ai li{font-size:15px;line-height:1.5;color:#8b99ad;display:grid;grid-template-columns:52px 1fr;transition:font-size .3s}.ai li:first-child{margin-top:auto}
+.ai li:last-child{color:#fff;font-size:clamp(23px,3.3vw,46px);line-height:1.2;border-top:1px solid #4a5568;padding-top:14px;margin-top:8px;display:block;min-height:34vh}.ai li:last-child time{display:none}
+.ai .ctl{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.ai .ctl button{border:1px solid #718096;min-width:104px;height:46px;padding:0 14px}.ai .ctl [aria-pressed=true]{background:#e2e8f0;color:#1a202c}
+/* joshmu.com: a playing card. Turn it over and the dancer lands on his feet */
+.da{background:#000;perspective:1600px}.card{position:absolute;inset:0;transition:rotate 1.3s cubic-bezier(.7,0,.2,1);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.card.drag{transition:none}.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:56% 50%;filter:brightness(.72)}
+.end{position:absolute;left:max(5vw,18px);bottom:max(5vh,28px);max-width:min(74vw,600px)}.end.up{left:auto;right:max(5vw,18px);bottom:auto;top:max(5vh,28px);rotate:180deg}
+.end h2{font:850 clamp(42px,7.4vw,120px)/.86 Archivo;letter-spacing:-.045em}.end p{margin-top:12px;font-size:clamp(16px,1.4vw,21px);line-height:1.4;text-shadow:0 1px 8px #000a}.end nav{display:flex;flex-wrap:wrap;gap:4px 20px}.end nav a{padding:10px 0;font-weight:650}
+.turn{position:absolute;right:14px;top:50%;translate:0 -50%;width:52px;height:52px;border-radius:50%;background:#f06543;color:#000;font-size:26px;z-index:5}
+@media(max-width:820px){.rack{grid-template:repeat(3,1fr)/1fr}.rack button{align-items:flex-end}.rack h1{top:14%}.rack p{top:14%;margin-top:10vw}
+.r1::before{inset:0 50% 0 0}.vn{grid-template:34% minmax(0,1fr) auto/1fr}.vn aside{padding:0}.vn figure{padding-top:50px}.end{max-width:88vw}}
+::view-transition-old(root){animation:none}::view-transition-new(root){animation:open .8s cubic-bezier(.7,0,.2,1)}@keyframes open{from{clip-path:circle(0 at var(--x,50%) var(--y,50%))}to{clip-path:circle(150% at var(--x,50%) var(--y,50%))}}
+@media(prefers-reduced-motion:reduce){::view-transition-new(root){animation:none}.card{transition:none}}
+</style></head><body><button id="home" hidden>JMU</button><main id="a"></main>
+<script>{
+const A=document.getElementById('a'),home=document.getElementById('home'),[V,DN,AI]=PROJECTS;let stop=()=>{};
+const mm=s=>(s/60|0)+':'+String(Math.floor(s%60)).padStart(2,'0'),esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';'),mine=[];
+const mail='<a href="mailto:hello@joshmu.dev">hello@joshmu.dev</a>',li=p=>`<nav><a href="${p.website}">${bare(p.website)}</a><a href="${p.github}">${bare(p.github)}</a></nav>`;
+const W={
+rack(){A.className='rack';A.innerHTML=`<h1>JOSH MU</h1><p>I ♡ coffee &amp; code.</p><button class="r1" data-w="vn"><span>VideoNote</span></button><button class="r2" data-w="da"><img src="${DN.img}" alt=""><span>joshmu.com</span></button><button class="r3" data-w="ai"><span>AID Online</span></button>`;
+  A.querySelectorAll('[data-w]').forEach(b=>b.onclick=e=>wear(b.dataset.w,e));return()=>{}},
+vn(){A.className='vn';A.innerHTML=`<figure><video muted playsinline ${CALM?'':'autoplay'}></video></figure><aside><ul></ul></aside><div class="bar"><form><time>0:00</time><input id="note" aria-label="Note at this time" autocomplete="off" maxlength="80"><button>Add</button></form><div class="tl" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0"><b></b></div></div>`;
+  const reel=PROJECTS.map(p=>({p,d:0})),dur=[10,14,26],at=[0,10,24],tot=50,vd=A.querySelector('video'),ul=A.querySelector('ul'),tl=A.querySelector('.tl'),tm=A.querySelector('.bar time');let cur=-1;
+  const base=PROJECTS.flatMap((p,i)=>[[at[i]+.1,p.title],[at[i]+dur[i]*.25,p.description],[at[i]+dur[i]*.6,p.stack.join(', ')]]).concat([[47,'My adventures in web development...'],[49,'hello@joshmu.dev']]);
+  const list=()=>{const n=[...base,...mine].sort((a,b)=>a[0]-b[0]);ul.innerHTML=n.map(([t,x])=>`<li><button data-t="${t}"><time>${mm(t)}</time><span>${esc(x)}</span></button></li>`).join('')+`<li><a href="${V.website}">${bare(V.website)}</a></li><li><a href="${V.github}">${bare(V.github)}</a></li><li>${mail}</li>`;tl.querySelectorAll('i').forEach(i=>i.remove());n.forEach(([t])=>{const i=document.createElement('i');i.style.left=t/tot*100+'%';tl.append(i)});ul.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>seek(+b.dataset.t))};
+  const seek=t=>{t=Math.max(0,Math.min(tot-.05,t));const i=t>=24?2:t>=10?1:0,s=()=>{vd.currentTime=Math.min(t-at[i],(vd.duration||99)-.05);if(!CALM)vd.play().catch(()=>{})};if(i!==cur){cur=i;vd.src=PROJECTS[i].video;vd.poster=PROJECTS[i].img;vd.onloadedmetadata=s}else s()};
+  const now=()=>at[cur]+vd.currentTime;vd.onended=()=>seek(cur<2?at[cur+1]:0);vd.onclick=()=>vd.paused?vd.play():vd.pause();
+  const id=setInterval(()=>{const t=now();if(!(t>=0))return;tm.textContent=mm(t);tl.firstChild.style.width=t/tot*100+'%';tl.setAttribute('aria-valuenow',Math.round(t));let on=null;ul.querySelectorAll('[data-t]').forEach(b=>{b.classList.remove('now');if(+b.dataset.t<=t)on=b});on?.classList.add('now')},120);
+  const drag=e=>{if(e.buttons||e.type==='pointerdown'){const r=tl.getBoundingClientRect();seek((e.clientX-r.left)/r.width*tot)}};tl.onpointerdown=e=>{tl.setPointerCapture(e.pointerId);drag(e)};tl.onpointermove=drag;tl.onkeydown=e=>{if(e.key==='ArrowRight')seek(now()+2);if(e.key==='ArrowLeft')seek(now()-2)};
+  const inp=A.querySelector('input');inp.onfocus=()=>vd.pause();A.querySelector('form').onsubmit=e=>{e.preventDefault();const x=inp.value.trim();if(!x)return;mine.push([now(),x]);inp.value='';inp.blur();list();vd.play().catch(()=>{})};
+  list();seek(0);return()=>clearInterval(id)},
+ai(){const L=['Josh Mu.','I ♡ coffee & code.','My adventures in web development...',...PROJECTS.flatMap(p=>[p.title+'.',p.description,p.stack.join(', ')+'.']),'hello@joshmu.dev','✌️'];
+  A.className='ai';A.innerHTML=`<h2>JOSH MU</h2><ol aria-live="polite"></ol><div><nav style="display:flex;gap:4px 20px;flex-wrap:wrap;justify-content:center;margin-bottom:8px"><a style="padding:8px 0" href="${AI.website}">${bare(AI.website)}</a><a style="padding:8px 0" href="${AI.github}">${bare(AI.github)}</a></nav><div class="ctl"><button data-r>Restart</button><button data-p>Pause</button><button data-s aria-pressed="false">Audio</button></div></div>`;
+  const ol=A.querySelector('ol'),P=A.querySelector('[data-p]'),SB=A.querySelector('[data-s]'),sy=window.speechSynthesis;let i=0,t=0,id,paused=false,voice=false;
+  const next=()=>{clearTimeout(id);if(paused||i>=L.length)return;const x=L[i++],el=document.createElement('li');el.innerHTML=`<time>${mm(t)}</time><span>${esc(x)}</span>`;ol.append(el);ol.scrollTop=1e6;const w=1100+x.length*48;t+=w/1000;
+    if(voice&&sy){const u=new SpeechSynthesisUtterance(x.replace('♡','love').replace('✌️',''));u.lang='en-AU';u.rate=.95;let done=0;const f=()=>{if(!done){done=1;id=setTimeout(next,450)}};u.onend=f;u.onerror=f;id=setTimeout(f,w*2.5);sy.speak(u)}else id=setTimeout(next,CALM?w*1.4:w)};
+  const restart=()=>{sy?.cancel();ol.innerHTML='';i=t=0;paused=false;P.textContent='Pause';next()};
+  A.querySelector('[data-r]').onclick=restart;P.onclick=()=>{paused=!paused;P.textContent=paused?'Play':'Pause';paused?(clearTimeout(id),sy?.cancel()):next()};SB.onclick=()=>{voice=!voice;SB.setAttribute('aria-pressed',voice);voice?restart():sy?.cancel()};next();
+  return()=>{clearTimeout(id);i=1e9;sy?.cancel()}},
+da(){A.className='da';A.innerHTML=`<div class="card"><img src="${DN.img}" alt="Josh Mu in a headstand" draggable="false"><section class="end"><h2>joshmu<br>.com</h2><p>${DN.description}</p>${li(DN)}</section><section class="end up"><h2>joshmu<br>.dev</h2><p>I ♡ coffee &amp; code.</p><nav>${mail}<a href="https://github.com/joshmu">joshmu</a></nav></section></div><button class="turn" aria-label="Turn over">↻</button>`;
+  const c=A.querySelector('.card'),e=c.querySelectorAll('.end');let r=0,s=null;const set=x=>{r=x;c.style.rotate=r+'deg';const up=Math.round(r/180)%2!==0;e[0].inert=up;e[1].inert=!up};
+  const ang=v=>Math.atan2(v.clientY-innerHeight/2,v.clientX-innerWidth/2)*57.3;
+  c.onpointerdown=v=>{if(v.target.closest('a'))return;s={a:ang(v),r};c.classList.add('drag');c.setPointerCapture(v.pointerId)};c.onpointermove=v=>{if(!s)return;let d=ang(v)-s.a;d=(d+540)%360-180;s.r+=d;s.a=ang(v);c.style.rotate=(r=s.r)+'deg'};c.onpointerup=c.onpointercancel=()=>{if(!s)return;s=null;c.classList.remove('drag');set(Math.round(r/180)*180)};
+  A.querySelector('.turn').onclick=()=>set(Math.round(r/180)*180+180);set(0);return()=>{}}};
+function wear(w,e){const f=()=>{stop();home.hidden=w==='rack';stop=W[w]()};const s=document.documentElement.style;s.setProperty('--x',(e?.clientX||innerWidth/2)+'px');s.setProperty('--y',(e?.clientY||innerHeight/2)+'px');document.startViewTransition&&!CALM?document.startViewTransition(f):f()}
+home.onclick=e=>wear('rack',e);addEventListener('keydown',e=>{if(e.key==='Escape')wear('rack')});stop=W.rack();
+}</script></body></html>

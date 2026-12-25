@@ -1,0 +1,84 @@
+<!doctype html><html lang="en"><head>{{head}}<title>Corps</title><style>
+body{background:#050505;color:#f3f3f3}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#run{position:relative}
+.t{position:fixed;transition:opacity .35s;opacity:0;visibility:hidden}
+.t.on{opacity:1;visibility:visible}
+.p h2{font:800 clamp(34px,3.9vw,64px)/.95 Archivo;font-stretch:112%;letter-spacing:-.03em}
+.p .d{margin:14px 0 14px;font-size:clamp(16px,1.35vw,20px);line-height:1.45;max-width:34em}
+.p .s{color:#a5a5a5;font-size:14px;line-height:1.5;max-width:44em}
+.p nav{display:flex;gap:0 22px;flex-wrap:wrap;margin-top:12px}.p nav a{padding:10px 0;font-weight:600}
+.hero{left:0;right:0;text-align:center;font-size:clamp(17px,1.6vw,22px)}
+.year{font-size:15px;color:#bbb}.year b{color:#ff6347;font-weight:600}
+.end{left:0;right:0;text-align:center}.end a{font:700 clamp(22px,3vw,44px)/1 Archivo;letter-spacing:-.02em;text-decoration:none;padding:14px;display:inline-block}
+.end a:hover{text-decoration:underline}
+#go{position:fixed;right:clamp(8px,2vw,28px);top:50%;translate:0 -50%;display:grid;z-index:3}
+#go button{width:44px;height:30px;display:grid;place-items:center}#go i{width:8px;height:8px;background:#666;transition:.3s}#go [aria-current=true] i{background:#ff6347;scale:1.5}
+</style></head><body>
+<h1 class="vh">Josh Mu</h1><canvas aria-hidden="true"></canvas><main id="run"></main><nav id="go" aria-label="Sections"></nav>
+<script>{
+const cv=document.querySelector('canvas'),g=cv.getContext('2d'),run=document.getElementById('run'),N=GRADES.length;
+const names=['Josh Mu',...PROJECTS.map(p=>p.title),'Activity','Contact'],K=names.length;
+run.innerHTML=`<p class="t hero">I ♡ coffee &amp; code.</p>`+PROJECTS.map(p=>`<article class="t p"><h2>${p.title}</h2><p class="d">${p.description}</p><p class="s">${p.stack.join(', ')}</p><nav><a href="${p.website}">${bare(p.website)}</a><a href="${p.github}">${bare(p.github)}</a></nav></article>`).join('')+`<p class="t year">My adventures in web development... <b>25/12</b></p><p class="t end"><a href="mailto:hello@joshmu.dev">hello@joshmu.dev</a></p>`;
+const T=[...run.children],go=document.getElementById('go');
+go.innerHTML=names.map(n=>`<button aria-label="${n}"><i></i></button>`).join('');
+const media=PROJECTS.map(p=>{const i=new Image;i.src=p.img;const v=document.createElement('video');Object.assign(v,{muted:true,loop:true,playsInline:true,src:p.video});return{i,v}});
+let W,H,F=[],seg,wide,mouse={x:-1e4,y:-1e4},rects=[];
+// deterministic shuffle so neighbours in time are not neighbours in space
+const mix=[...Array(N).keys()].map(i=>[Math.sin(i*127.1+3)*43758.5%1,i]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);
+function word(lines,box){ // sample letters onto a grid that uses as many cells as possible
+  const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});c.width=box.w;c.height=box.h;
+  let fs=box.h/lines.length*1.12;x.font=`900 ${fs}px Archivo`;const w=Math.max(...lines.map(l=>x.measureText(l).width));fs*=Math.min(1,box.w/w);x.font=`900 ${fs}px Archivo`;
+  x.textAlign='center';x.textBaseline='middle';lines.forEach((l,i)=>x.fillText(l,box.w/2,box.h/2+(i-(lines.length-1)/2)*fs*.86));
+  const d=x.getImageData(0,0,box.w,box.h).data;let best=[],bs=8;
+  for(let s=4;s<40;s+=.25){const o=[];for(let y=s/2;y<box.h;y+=s)for(let X=s/2;X<box.w;X+=s)if(d[((y|0)*box.w+(X|0))*4+3]>110)o.push([box.x+X,box.y+y]);if(o.length<=N){best=o;bs=s;break}}
+  return best.map(p=>({x:p[0],y:p[1],s:bs*.86}));
+}
+function size(){
+  const r=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);wide=W>820;seg=H*1.5;run.style.height=(K-1)*seg+H+'px';F=[];rects=[];
+  const hb=wide?{x:W*.08|0,y:H*.2|0,w:W*.84|0,h:H*.42|0}:{x:20,y:H*.16|0,w:W-60|0,h:H*.46|0};
+  const L=word(wide?['JOSH MU']:['JOSH','MU'],hb),f0=[];
+  mix.forEach((c,i)=>{f0[c]=L[i]||{x:W*.5+(i-L.length-(N-L.length)/2)*7,y:H-22,s:3}});
+  if(L.length){const today=L.reduce((a,b)=>b.x+b.y*.2>a.x+a.y*.2?b:a);const at=f0.indexOf(today);[f0[at],f0[N-1]]=[f0[N-1],f0[at]]}
+  F.push(f0);T[0].style.top=hb.y+hb.h+H*.05+'px';
+  const C=26,R=14,pw=wide?Math.min(W*.56,H*.78*C/R):W-32,ts=pw/C,px=wide?W*.05:16,py=wide?(H-ts*R)/2:H*.1;
+  PROJECTS.forEach((p,k)=>{const f=[];rects[k]={x:px,y:py,w:pw,h:ts*R};
+    for(let n=0;n<N;n++){const j=k==1?N-1-n:n;f[n]=j<C*R?{x:px+(j%C+.5)*ts,y:py+((j/C|0)+.5)*ts,s:ts+.6,u:j%C,v:j/C|0}:{x:px+(j-C*R+.5)*ts,y:py+ts*(R+.9),s:ts*.4}}
+    if(f[N-1].u!=null){} F.push(f);
+    const t=T[k+1].style;if(wide){t.left=px+pw+W*.04+'px';t.width=W-px-pw-W*.09+'px';t.top='50%';t.translate='0 -50%'}else{t.left='16px';t.right='44px';t.top=py+ts*R+36+'px';t.width='';t.translate=''}});
+  const cal=[],w=wide,s=w?Math.min(W*.84/53,H*.6/7):Math.min((H*.8)/53,W*.7/7);
+  for(let n=0;n<N;n++){const a=n/7|0,b=n%7;cal[n]={x:w?W/2+(a-26)*s:W/2-20+(b-3)*s*1.9,y:w?H/2+(b-3)*s:H*.08+a*s,s:s*.84,c:1,W:w?0:s*1.7}}F.push(cal);
+  const y=T[4].style;if(w){y.left=W/2-26.5*s+'px';y.top=H/2+4.4*s+'px'}else{y.left='16px';y.right='60px';y.top=H*.08+53*s+6+'px'}
+  F.push(null);T[5].style.top='50%';T[5].style.translate='0 -50%';
+}
+function ring(n,t){ // the torus from the current site, danced by the same 370
+  const rings=37,a=(n%rings)/rings*6.283+t*.12,b=(n/rings|0)/10*6.283+t*.3,R=wide?Math.min(W*.34,H*.38):W*.4,r=R*.24;
+  let x=(R+r*Math.cos(b))*Math.cos(a),y=(R+r*Math.cos(b))*Math.sin(a),z=r*Math.sin(b);const q=.5+Math.sin(t*.2)*.15,y2=y*Math.cos(q)-z*Math.sin(q),z2=y*Math.sin(q)+z*Math.cos(q),p=900/(900-z2);
+  return{x:W/2+x*p,y:H/2+y2*p*(wide?1:1.5),s:(wide?7:5)*p*p,dim:.45+.55*(z2+R)/(2*R)}}
+const ease=x=>x<0?0:x>1?1:x*x*x*(x*(x*6-15)+10);
+let cur=-1;
+function frame(ms){
+  const t=ms/1000,s=Math.min(K-1,Math.max(0,scrollY/seg)),k=Math.min(K-2,s|0),raw=(s-k-.3)/.52,f=CALM?(raw>.5?1:0):raw;
+  const near=f<.12?k:f>.88?k+1:-1;if(near!==cur){cur=near;T.forEach((e,i)=>e.classList.toggle('on',i===cur));if(cur>=0)[...go.children].forEach((b,i)=>b.setAttribute('aria-current',i===cur))}
+  media.forEach((m,i)=>{const on=(i+1===k&&f<1)||(i+1===k+1&&f>0);if(on&&m.v.paused&&!CALM)m.v.play().catch(()=>{});if(!on&&!m.v.paused)m.v.pause()});
+  g.clearRect(0,0,W,H);
+  for(let n=0;n<N;n++){
+    const A=F[k]?F[k][n]:ring(n,CALM?0:t),B=F[k+1]?F[k+1][n]:ring(n,CALM?0:t);
+    const e=ease(f*1.55-.55*(n/N)); // canon: same phrase, one after another
+    const arc=Math.sin(e*3.1416),dx=B.x-A.x,dy=B.y-A.y;
+    let x=A.x+dx*e-dy*arc*.16,y=A.y+dy*e+dx*arc*.16,z=A.s+(B.s-A.s)*e;
+    if(!CALM){const mx=x-mouse.x,my=y-mouse.y,d=Math.hypot(mx,my),r=90;if(d<r&&d>0){const q=(1-d/r)**2*34;x+=mx/d*q;y+=my/d*q}}
+    const last=n===N-1,G=GRADES[n],solo=q=>q.dim?q.dim*(.4+G*.15):q.c?.1+G*.225:.42+G*.145;
+    const pic=(q,i,al)=>{if(al<=.01||q.u==null)return false;const m=media[i];const src=m.v.readyState>1&&!CALM?m.v:m.i;const iw=src.videoWidth||src.naturalWidth,ih=src.videoHeight||src.naturalHeight;if(!iw)return false;const sc=Math.min(iw/26,ih/14),ox=(iw-sc*26)/2,oy=(ih-sc*14)/2;g.globalAlpha=al;g.drawImage(src,ox+q.u*sc,oy+q.v*sc,sc,sc,x-z/2,y-z/2,z,z);return true};
+    const a=A.u!=null?1-e:0,b=B.u!=null?e:0,fl=1-Math.max(a,b);
+    if(fl>.01||last){g.globalAlpha=last?1:Math.min(1,fl*(solo(A)*(1-e)+solo(B)*e)+(a||b?.12:0));g.fillStyle=last?'#ff6347':'#f3f3f3';const w=(A.W||z)*(1-e)+(B.W||z)*e;g.fillRect(x-w/2,y-z/2,w,z)}
+    if(!last){pic(A,k-1,a>.98?1:a);pic(B,k,b>.98?1:b)}
+  }
+  g.globalAlpha=1;requestAnimationFrame(frame)}
+const to=i=>scrollTo({top:i*seg,behavior:CALM?'instant':'smooth'});
+[...go.children].forEach((b,i)=>b.onclick=()=>to(i));
+addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY});addEventListener('pointerleave',()=>mouse.x=-1e4);addEventListener('touchend',()=>mouse.x=-1e4);
+addEventListener('keydown',e=>{const i=Math.round(scrollY/seg);if(e.key==='ArrowRight')to(Math.min(K-1,i+1));if(e.key==='ArrowLeft')to(Math.max(0,i-1))});
+let w0=0;addEventListener('resize',()=>{if(innerWidth!==w0||Math.abs(innerHeight-H)>120){const p=scrollY/seg;size();scrollTo(0,p*seg);w0=innerWidth}});
+document.fonts.load('900 40px Archivo').finally(()=>{w0=innerWidth;size();requestAnimationFrame(frame)});
+}</script></body></html>

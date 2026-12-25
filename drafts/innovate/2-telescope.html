@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head>{{head}}<title>Telescope</title><style>
+body{background:#c99a6b;color:#1c0f09;font:400 clamp(27px,4.7vw,66px)/1.24 Newsreader,Georgia,serif;letter-spacing:-.018em;min-height:100vh;display:flex;align-items:center}
+main{padding:clamp(28px,7vh,90px) max(5vw,18px);width:100%;max-width:1500px;margin:auto;text-wrap:pretty}
+.b{font:inherit;letter-spacing:inherit;color:#1c0f09;text-align:left;display:inline;border-radius:.12em;background:linear-gradient(#f3dcc0,#f3dcc0) 0 92%/100% .32em no-repeat;transition:background-size .3s}
+.b:hover{background-size:100% .95em}.b[aria-expanded=true]{background-size:0 .32em}
+.x[hidden]{display:none}.x{animation:in .55s both}@keyframes in{from{opacity:0;filter:blur(.12em)}}
+.x>*,.x{transition:none}
+.m{display:inline-block;height:2.9em;width:auto;max-width:100%;vertical-align:-1.15em;margin:.12em .1em;border-radius:.09em;object-fit:cover}
+.face{height:3.2em;aspect-ratio:1;object-position:50% 30%;border-radius:50%}
+.yr{display:inline-grid;grid-template-rows:repeat(7,.16em);grid-auto-flow:column;grid-auto-columns:.16em;gap:.035em;vertical-align:middle;margin:.1em}.yr i{background:#1c0f09}
+@media(max-width:700px){.yr{grid-template-rows:repeat(14,.2em);grid-auto-columns:.2em;margin:.2em 0}.m{height:auto;width:100%;display:block;margin:.3em 0}.face{width:3.2em;height:3.2em;display:inline-block;margin:0 .1em}}
+.h{color:#8e1220}a{text-decoration-thickness:.05em}.vh{letter-spacing:0}
+h1{display:inline;font:inherit}
+@media(prefers-reduced-motion:reduce){.x{animation:none}}
+</style></head><body><main id="s"></main>
+<script>{
+const list=a=>a.slice(0,-1).join(', ')+' & '+a.at(-1);
+const vid=p=>`<video class="m" src="${p.video}" poster="${p.img}" muted loop playsinline ${CALM?'controls':'autoplay'} aria-label="${p.title}"></video>`;
+// b(word, more): a word that opens in place. Everything is in the HTML from the start.
+const b=(w,more,mid='')=>`<button class="b" aria-expanded="true">${w}</button>${mid}<span class="x">${more}</span>`;
+const [v,d,a]=PROJECTS,out=p=>`, <a href="${p.website}">${bare(p.website)}</a>, <a href="${p.github}">${bare(p.github)}</a>`;
+const yr=`<span class="yr" role="img" aria-label="A year of GitHub contributions, day by day">${GRADES.map(q=>`<i style="opacity:${.12+q*.22}"></i>`).join('')}</span>`;
+document.getElementById('s').innerHTML=`<h1>${b('Josh Mu',` <img class="m face" src="${AVATAR}" alt="Josh Mu">`)}</h1> <span class="h" role="img" aria-label="loves">♡</span> coffee &amp; ${b('code',' '+yr,'.')} My adventures in web <button class="b" id="all">development...</button> ${b('VideoNote',`, a slick ${b('video review app',' '+vid(v),',')} with the ability to share projects with ${b('guests',`: ${list(v.stack)}${out(v)}`)}`)}. ${b('joshmu.com',`, the official website of ${b('professional dancer and yoga practitioner',' '+vid(d))} ${b('Josh Mu',`: ${list(d.stack)}${out(d)}`)}`)}. ${b('AID Online',`, a web application which delivers ${b('auto generated choreographic scores',' '+vid(a))} in both text and audio for live performance outcomes and as a ${b('teaching tool',`: ${list(a.stack)}${out(a)}`)}`)}. <a href="mailto:hello@joshmu.dev">hello@joshmu.dev</a> ✌️`;
+const B=[...document.querySelectorAll('.b[aria-expanded]')],more=b=>b.nextElementSibling;
+const set=(b,o)=>{b.setAttribute('aria-expanded',o);more(b).hidden=!o;more(b).querySelectorAll('video').forEach(v=>o&&!CALM?v.play().catch(()=>{}):v.pause())};
+B.forEach(b=>{set(b,false);b.onclick=()=>set(b,b.getAttribute('aria-expanded')!=='true')});
+const all=document.getElementById('all');let open=false,run;
+all.onclick=()=>{clearInterval(run);open=!open;const q=open?B:[...B].reverse();let i=0;run=setInterval(()=>{q[i]?set(q[i++],open):clearInterval(run)},CALM?0:110)};
+}</script></body></html>

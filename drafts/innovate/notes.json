@@ -1,0 +1,47 @@
+[
+  {
+    "id": "corps",
+    "file": "1-corps.html",
+    "name": "Corps",
+    "diff": "Your 370 contribution days are the only thing on stage. The same cells spell your name, tile each project video, form the calendar, then the torus. Scrolling moves them in canon. The red one is today.",
+    "gain": "The Activity grid stops being a footnote and becomes the material the site is made of. One idea carries every section.",
+    "fail": "Pictures are only whole when you stop scrolling. It is canvas, so the text has to live beside it in real HTML. Needs a check on a mid-range phone.",
+    "keep": "One persistent ensemble instead of separate section animations."
+  },
+  {
+    "id": "telescope",
+    "file": "2-telescope.html",
+    "name": "Telescope",
+    "diff": "No sections, nav or cards. The site is one paragraph. Highlighted words open in place, and the three dots in \"development...\" open everything.",
+    "gain": "The visitor chooses the depth. It works without a pointer, reads well aloud and would be the lightest version by far.",
+    "fail": "The work is hidden until someone clicks. Fully open, it is a lot of large text. Weak for someone who only scans pictures.",
+    "keep": "Your own sentences as the interface."
+  },
+  {
+    "id": "zoom",
+    "file": "3-zoom.html",
+    "name": "Zoom",
+    "diff": "Scrolling goes in, not down. The next picture always hangs inside the current one, today's cell holds the email, and the email holds your portrait, so it loops.",
+    "gain": "Your portrait gets a role, every project gets the full screen, and there is no bottom of the page.",
+    "fail": "Strong motion: reduced-motion visitors need a plain version. Find-in-page and deep links need work. Rescaling text each frame is untested on phones.",
+    "keep": "The next thing is always already visible inside this one."
+  },
+  {
+    "id": "costumes",
+    "file": "4-costumes.html",
+    "name": "Costumes",
+    "diff": "The theme toggle grows up: each project is a theme that changes how the site behaves. VideoNote makes it a timeline you can annotate, AID Online reads it out, joshmu.com is a card you turn over.",
+    "gain": "Visitors use the ideas in your projects instead of reading about them. The dancer and developer sides share one picture.",
+    "fail": "The most to build and maintain: three interfaces for the same content. Voice quality depends on the device.",
+    "keep": "The turning card, and AID delivering your own text."
+  },
+  {
+    "id": "staff",
+    "file": "5-staff.html",
+    "name": "Staff",
+    "diff": "A score you read from the bottom up, like Labanotation. Each column is a technology, each bar a project. Solid marks run through all three projects, hatched through two, open marks belong to one.",
+    "gain": "The stack badges finally say something: what you always reach for and what each project needed. Tap a column to isolate it.",
+    "fail": "Starting at the bottom will confuse some people. The notation takes a moment to learn, and three projects is a short score.",
+    "keep": "Shared tools in the centre, one-offs at the edges."
+  }
+]
